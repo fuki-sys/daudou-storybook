@@ -51,9 +51,16 @@ img{max-width:100%;display:block;}
 /* backgrounds */
 .bg{position:absolute;inset:0;z-index:0;}
 .bg-cover{background:radial-gradient(120% 100% at 50% 25%,#3a2c18,#1d1610 75%);}
-.field{background:url('assets/field.png') center/cover no-repeat;}
+.field{background:url('assets/field.png') center/cover no-repeat;transform:scale(1.04);
+  animation:breeze 11s ease-in-out infinite;}
+@keyframes breeze{0%,100%{transform:scale(1.04) translateX(0);}50%{transform:scale(1.05) translateX(-0.6%);}}
 .coverscrim{position:absolute;inset:0;z-index:1;pointer-events:none;
   background:radial-gradient(closest-side at 50% 50%,rgba(25,30,18,.5),rgba(25,30,18,.18) 58%,rgba(25,30,18,0) 80%);}
+/* foreground soybean sprigs swaying in the wind */
+.swayband{position:absolute;left:0;right:0;bottom:0;height:26vh;z-index:4;pointer-events:none;overflow:hidden;}
+.sprig{position:absolute;bottom:-3vh;width:auto;transform-origin:50% 100%;
+  animation:sway 4.2s ease-in-out infinite;filter:drop-shadow(0 4px 5px rgba(15,25,8,.3));opacity:.95;}
+@keyframes sway{0%,100%{transform:rotate(-3deg);}50%{transform:rotate(3deg);}}
 .bg-spring{background:radial-gradient(120% 90% at 50% 35%,#a9d97e,#5e9440 80%);}
 .bg-summer{background:radial-gradient(120% 90% at 60% 30%,#bfe388,#5e9a2e 80%);}
 .bg-autumn{background:radial-gradient(120% 90% at 50% 35%,#f3cd72,#c4861f 80%);}
@@ -204,6 +211,16 @@ img{max-width:100%;display:block;}
   <!-- 0 COVER -->
   <section class="reel cover" data-fx="spark" data-color="#6aa84f">
     <div class="bg field"></div><div class="coverscrim"></div><div class="fx"></div>
+    <div class="swayband">
+      <svg class="sprig" style="left:3%;height:21vh;--g:#4f8a32;animation-delay:-.2s;animation-duration:4.6s;" viewBox="0 0 64 120"><path d="M32 120 Q30 70 32 34" stroke="#345621" stroke-width="3.5" fill="none"/><path d="M32 60 Q20 56 12 46 M32 72 Q44 68 52 58" stroke="#345621" stroke-width="2.5" fill="none"/><ellipse cx="32" cy="22" rx="12" ry="18" fill="var(--g)"/><ellipse cx="13" cy="40" rx="10" ry="15" fill="var(--g)" transform="rotate(-32 13 40)"/><ellipse cx="51" cy="40" rx="10" ry="15" fill="var(--g)" transform="rotate(32 51 40)"/></svg>
+      <svg class="sprig" style="left:14%;height:17vh;--g:#6aa84f;animation-delay:-1.4s;animation-duration:3.9s;" viewBox="0 0 64 120"><path d="M32 120 Q30 70 32 34" stroke="#345621" stroke-width="3.5" fill="none"/><path d="M32 60 Q20 56 12 46 M32 72 Q44 68 52 58" stroke="#345621" stroke-width="2.5" fill="none"/><ellipse cx="32" cy="22" rx="12" ry="18" fill="var(--g)"/><ellipse cx="13" cy="40" rx="10" ry="15" fill="var(--g)" transform="rotate(-32 13 40)"/><ellipse cx="51" cy="40" rx="10" ry="15" fill="var(--g)" transform="rotate(32 51 40)"/></svg>
+      <svg class="sprig" style="left:25%;height:23vh;--g:#5b9a3a;animation-delay:-2.6s;animation-duration:5s;" viewBox="0 0 64 120"><path d="M32 120 Q30 70 32 34" stroke="#345621" stroke-width="3.5" fill="none"/><path d="M32 60 Q20 56 12 46 M32 72 Q44 68 52 58" stroke="#345621" stroke-width="2.5" fill="none"/><ellipse cx="32" cy="22" rx="12" ry="18" fill="var(--g)"/><ellipse cx="13" cy="40" rx="10" ry="15" fill="var(--g)" transform="rotate(-32 13 40)"/><ellipse cx="51" cy="40" rx="10" ry="15" fill="var(--g)" transform="rotate(32 51 40)"/></svg>
+      <svg class="sprig" style="left:38%;height:16vh;--g:#79b556;animation-delay:-.8s;animation-duration:4.3s;" viewBox="0 0 64 120"><path d="M32 120 Q30 70 32 34" stroke="#345621" stroke-width="3.5" fill="none"/><path d="M32 60 Q20 56 12 46 M32 72 Q44 68 52 58" stroke="#345621" stroke-width="2.5" fill="none"/><ellipse cx="32" cy="22" rx="12" ry="18" fill="var(--g)"/><ellipse cx="13" cy="40" rx="10" ry="15" fill="var(--g)" transform="rotate(-32 13 40)"/><ellipse cx="51" cy="40" rx="10" ry="15" fill="var(--g)" transform="rotate(32 51 40)"/></svg>
+      <svg class="sprig" style="left:62%;height:16vh;--g:#79b556;animation-delay:-2s;animation-duration:4.1s;" viewBox="0 0 64 120"><path d="M32 120 Q30 70 32 34" stroke="#345621" stroke-width="3.5" fill="none"/><path d="M32 60 Q20 56 12 46 M32 72 Q44 68 52 58" stroke="#345621" stroke-width="2.5" fill="none"/><ellipse cx="32" cy="22" rx="12" ry="18" fill="var(--g)"/><ellipse cx="13" cy="40" rx="10" ry="15" fill="var(--g)" transform="rotate(-32 13 40)"/><ellipse cx="51" cy="40" rx="10" ry="15" fill="var(--g)" transform="rotate(32 51 40)"/></svg>
+      <svg class="sprig" style="left:74%;height:22vh;--g:#5b9a3a;animation-delay:-3.2s;animation-duration:4.8s;" viewBox="0 0 64 120"><path d="M32 120 Q30 70 32 34" stroke="#345621" stroke-width="3.5" fill="none"/><path d="M32 60 Q20 56 12 46 M32 72 Q44 68 52 58" stroke="#345621" stroke-width="2.5" fill="none"/><ellipse cx="32" cy="22" rx="12" ry="18" fill="var(--g)"/><ellipse cx="13" cy="40" rx="10" ry="15" fill="var(--g)" transform="rotate(-32 13 40)"/><ellipse cx="51" cy="40" rx="10" ry="15" fill="var(--g)" transform="rotate(32 51 40)"/></svg>
+      <svg class="sprig" style="left:86%;height:18vh;--g:#6aa84f;animation-delay:-1s;animation-duration:4.5s;" viewBox="0 0 64 120"><path d="M32 120 Q30 70 32 34" stroke="#345621" stroke-width="3.5" fill="none"/><path d="M32 60 Q20 56 12 46 M32 72 Q44 68 52 58" stroke="#345621" stroke-width="2.5" fill="none"/><ellipse cx="32" cy="22" rx="12" ry="18" fill="var(--g)"/><ellipse cx="13" cy="40" rx="10" ry="15" fill="var(--g)" transform="rotate(-32 13 40)"/><ellipse cx="51" cy="40" rx="10" ry="15" fill="var(--g)" transform="rotate(32 51 40)"/></svg>
+      <svg class="sprig" style="left:95%;height:20vh;--g:#4f8a32;animation-delay:-2.4s;animation-duration:5.1s;" viewBox="0 0 64 120"><path d="M32 120 Q30 70 32 34" stroke="#345621" stroke-width="3.5" fill="none"/><path d="M32 60 Q20 56 12 46 M32 72 Q44 68 52 58" stroke="#345621" stroke-width="2.5" fill="none"/><ellipse cx="32" cy="22" rx="12" ry="18" fill="var(--g)"/><ellipse cx="13" cy="40" rx="10" ry="15" fill="var(--g)" transform="rotate(-32 13 40)"/><ellipse cx="51" cy="40" rx="10" ry="15" fill="var(--g)" transform="rotate(32 51 40)"/></svg>
+    </div>
     <div class="cap">
       <div class="chip cine">六腳鄉農會 · 食農教育繪本</div>
       <h1 class="title cine">大自然<span class="em">時鐘</span>的轉動</h1>
