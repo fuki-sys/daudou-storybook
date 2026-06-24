@@ -51,6 +51,9 @@ img{max-width:100%;display:block;}
 /* backgrounds */
 .bg{position:absolute;inset:0;z-index:0;}
 .bg-cover{background:radial-gradient(120% 100% at 50% 25%,#3a2c18,#1d1610 75%);}
+.field{background:url('assets/field.png') center/cover no-repeat;}
+.coverscrim{position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:radial-gradient(closest-side at 50% 50%,rgba(25,30,18,.5),rgba(25,30,18,.18) 58%,rgba(25,30,18,0) 80%);}
 .bg-spring{background:radial-gradient(120% 90% at 50% 35%,#a9d97e,#5e9440 80%);}
 .bg-summer{background:radial-gradient(120% 90% at 60% 30%,#bfe388,#5e9a2e 80%);}
 .bg-autumn{background:radial-gradient(120% 90% at 50% 35%,#f3cd72,#c4861f 80%);}
@@ -200,11 +203,7 @@ img{max-width:100%;display:block;}
 
   <!-- 0 COVER -->
   <section class="reel cover" data-fx="spark" data-color="#6aa84f">
-    <div class="bg bg-cover"></div><div class="glow"></div><div class="fx"></div>
-    <div class="floatc" style="left:7%;top:20%;height:15vh;--rot:-8deg;"><img src="assets/edamame.png" alt="毛豆"></div>
-    <div class="floatc" style="right:8%;top:24%;height:15vh;--rot:8deg;animation-delay:1.2s;"><img src="assets/soy.png" alt="黃豆"></div>
-    <div class="floatc" style="left:11%;bottom:18%;height:15vh;--rot:6deg;animation-delay:.6s;"><img src="assets/black.png" alt="黑豆"></div>
-    <div class="floatc" style="right:10%;bottom:16%;height:19vh;--rot:-6deg;animation-delay:1.8s;"><img src="assets/shennong.png" alt="神農爺爺"></div>
+    <div class="bg field"></div><div class="coverscrim"></div><div class="fx"></div>
     <div class="cap">
       <div class="chip cine">六腳鄉農會 · 食農教育繪本</div>
       <h1 class="title cine">大自然<span class="em">時鐘</span>的轉動</h1>
