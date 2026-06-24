@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>大自然時鐘的轉動 — 大豆三兄弟的故事</title>
+<style>
+:root{
+  --edamame:#6aa84f; --edamame-l:#8bc34a;
+  --soy:#e0a52e; --soy-l:#f6c453;
+  --black:#403432; --black-l:#6b5a55;
+  --shennong:#7d8a4f;
+  --ink:#3a2e26; --accent:#e8924a;
+  --r:24px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;}
+body{
+  font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+  color:#fff; background:#1a1410; overflow:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+img{max-width:100%;display:block;}
+
+/* ---------- snap container ---------- */
+#deck{height:100vh;overflow-y:scroll;scroll-snap-type:y mandatory;scroll-behavior:smooth;
+  scrollbar-width:none;}
+#deck::-webkit-scrollbar{display:none;}
+
+.reel{position:relative;height:100vh;scroll-snap-align:start;overflow:hidden;
+  display:flex;align-items:flex-end;justify-content:center;}
+
+/* cinematic letterbox + progress + controls (fixed overlays) */
+.bars{position:fixed;left:0;right:0;height:4.5vh;z-index:60;pointer-events:none;}
+.bars.top{top:0;background:linear-gradient(180deg,rgba(0,0,0,.85),transparent);}
+.bars.bot{bottom:0;background:linear-gradient(0deg,rgba(0,0,0,.85),transparent);}
+#prog{position:fixed;top:0;left:0;height:4px;width:0;z-index:70;
+  background:linear-gradient(90deg,var(--edamame-l),var(--soy),var(--black-l));transition:width .2s;}
+.ctrl{position:fixed;top:14px;z-index:80;border:none;cursor:pointer;
+  width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.92);color:#3a2e26;
+  box-shadow:0 6px 18px rgba(0,0,0,.3);font-size:20px;line-height:46px;text-align:center;}
+#mute{right:14px;} #music{right:68px;} #music.off{opacity:.45;}
+.ctrl:active{transform:scale(.92);}
+
+/* nav dots */
+#nav{position:fixed;right:16px;top:50%;transform:translateY(-50%);z-index:65;display:flex;flex-direction:column;gap:11px;}
+#nav b{width:11px;height:11px;border-radius:50%;background:rgba(255,255,255,.4);cursor:pointer;transition:.3s;display:block;}
+#nav b.on{background:#fff;transform:scale(1.35);box-shadow:0 0 10px rgba(255,255,255,.7);}
+@media(max-width:600px){#nav{right:9px;gap:9px;} #nav b{width:9px;height:9px;}}
+
+/* backgrounds */
+.bg{position:absolute;inset:0;z-index:0;}
+.bg-cover{background:radial-gradient(120% 100% at 50% 25%,#3a2c18,#1d1610 75%);}
+.bg-spring{background:radial-gradient(120% 90% at 50% 35%,#a9d97e,#5e9440 80%);}
+.bg-summer{background:radial-gradient(120% 90% at 60% 30%,#bfe388,#5e9a2e 80%);}
+.bg-autumn{background:radial-gradient(120% 90% at 50% 35%,#f3cd72,#c4861f 80%);}
+.bg-winter{background:radial-gradient(120% 90% at 50% 30%,#9fb4c9,#2c4358 80%);}
+.bg-olive{background:radial-gradient(120% 90% at 50% 30%,#cdd29a,#7c8a52 80%);}
+.bg-gold{background:radial-gradient(120% 90% at 50% 30%,#fbe2a0,#dca73f 80%);}
+.bg-night{background:radial-gradient(120% 100% at 50% 20%,#3d5a73,#161f2b 80%);}
+.bg-dark{background:radial-gradient(120% 100% at 50% 25%,#2e2620,#15110d 80%);}
+/* soft light orb */
+.glow{position:absolute;inset:0;z-index:0;
+  background:radial-gradient(closest-side at 50% 38%,rgba(255,250,225,.45),transparent 60%);}
+
+/* vignette + bottom fade for caption legibility */
+.reel::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;
+  box-shadow:inset 0 0 200px 60px rgba(0,0,0,.34);
+  background:linear-gradient(0deg,rgba(0,0,0,.62) 0%,rgba(0,0,0,.12) 30%,transparent 52%);}
+
+/* characters */
+.stage{position:absolute;left:0;right:0;top:0;bottom:0;z-index:2;display:flex;align-items:center;justify-content:center;gap:3vw;}
+.stage img{filter:drop-shadow(0 18px 26px rgba(20,12,6,.45));}
+.stage .one{height:62vh;animation:kb 16s ease-in-out infinite alternate;}
+.stage .duo{height:50vh;} .stage .trio{height:42vh;}
+.stage .small{height:30vh;}
+@keyframes kb{0%{transform:translateY(0) scale(1);}100%{transform:translateY(-2.4vh) scale(1.06);}}
+.stage .b2{animation:kb 16s ease-in-out infinite alternate;animation-delay:-5s;}
+.stage .b3{animation:kb 16s ease-in-out infinite alternate;animation-delay:-9s;}
+
+/* caption */
+.cap{position:relative;z-index:5;width:min(900px,90vw);text-align:center;padding-bottom:9vh;}
+.chip{display:inline-block;font-size:clamp(12px,1.6vw,15px);font-weight:800;letter-spacing:2px;
+  padding:5px 18px;border-radius:30px;background:rgba(255,255,255,.16);backdrop-filter:blur(4px);
+  border:1px solid rgba(255,255,255,.3);margin-bottom:16px;}
+.cap h2{font-size:clamp(24px,4.2vw,46px);font-weight:900;line-height:1.3;
+  text-shadow:0 3px 18px rgba(0,0,0,.6);margin-bottom:14px;}
+.cap p{font-size:clamp(16px,2.3vw,23px);font-weight:600;line-height:1.85;
+  text-shadow:0 2px 14px rgba(0,0,0,.7);max-width:760px;margin:0 auto;}
+.cap p b{color:var(--soy-l);}
+.cap .who{color:#ffe9b0;}
+
+/* entrance animation (triggered when reel active) */
+.cine{opacity:0;transform:translateY(36px);transition:opacity 1s ease,transform 1.1s cubic-bezier(.2,.8,.2,1);}
+.reel.active .cine{opacity:1;transform:none;}
+.reel.active .cine:nth-child(2){transition-delay:.15s;}
+.reel.active .cine:nth-child(3){transition-delay:.3s;}
+.reel.active .cine:nth-child(4){transition-delay:.45s;}
+.stage img{opacity:0;transition:opacity 1.2s ease;}
+.reel.active .stage img{opacity:1;}
+
+/* ---------- COVER ---------- */
+.reel.cover{align-items:center;}
+.cover .cap{padding-bottom:0;}
+.cover .floatc img{height:100%;width:auto;}
+.cover .title{font-size:clamp(38px,8vw,92px);font-weight:900;letter-spacing:3px;line-height:1.18;
+  text-shadow:0 4px 30px rgba(0,0,0,.7);}
+.cover .title .em{color:var(--edamame-l);} .cover .title .so{color:var(--soy-l);} .cover .title .bl{color:#caa;}
+.cover .subtitle{margin-top:20px;font-size:clamp(15px,2.4vw,22px);font-weight:700;color:#f0e6cf;
+  text-shadow:0 2px 12px rgba(0,0,0,.7);}
+.cover .floatc{position:absolute;z-index:2;animation:floaty 7s ease-in-out infinite;filter:drop-shadow(0 14px 22px rgba(0,0,0,.5));}
+@keyframes floaty{0%,100%{transform:translateY(0) rotate(var(--rot,0deg));}50%{transform:translateY(-26px) rotate(calc(var(--rot,0deg) + 6deg));}}
+.scrollhint{position:absolute;bottom:7vh;left:50%;transform:translateX(-50%);z-index:6;
+  font-size:13px;letter-spacing:3px;color:#fff;font-weight:700;opacity:.9;animation:bob 1.8s ease-in-out infinite;}
+@keyframes bob{0%,100%{transform:translateX(-50%) translateY(0);}50%{transform:translateX(-50%) translateY(10px);}}
+
+/* particles */
+.fx{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden;}
+.fx span{position:absolute;top:-6vh;will-change:transform;}
+@keyframes drop{to{transform:translateY(112vh) rotate(360deg);}}
+@keyframes rise{0%{transform:translateY(0);opacity:0;}20%{opacity:.9;}100%{transform:translateY(-60vh);opacity:0;}}
+
+/* ---------- characters reel (flip cards) ---------- */
+.cards{position:relative;z-index:5;display:flex;flex-wrap:wrap;gap:18px;justify-content:center;width:min(1000px,94vw);padding-bottom:6vh;}
+.card{width:215px;height:312px;perspective:1100px;cursor:pointer;}
+.ci{position:relative;width:100%;height:100%;transition:transform .8s cubic-bezier(.2,.8,.2,1);transform-style:preserve-3d;}
+.card.flip .ci{transform:rotateY(180deg);}
+.face{position:absolute;inset:0;backface-visibility:hidden;border-radius:var(--r);
+  box-shadow:0 14px 34px rgba(0,0,0,.4);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;text-align:center;}
+.front .pic{height:140px;display:flex;align-items:flex-end;}
+.front .pic img{height:140px;filter:drop-shadow(0 8px 12px rgba(20,12,6,.4));}
+.front h3{font-size:21px;margin-top:10px;font-weight:900;}
+.front .role{font-size:13px;opacity:.95;margin-top:3px;font-weight:700;}
+.front .tip{position:absolute;bottom:12px;font-size:11px;opacity:.85;font-weight:700;}
+.back{background:#fff;color:var(--ink);transform:rotateY(180deg);justify-content:flex-start;gap:6px;}
+.back h3{font-size:19px;font-weight:900;margin-top:4px;}
+.back .lb{font-size:11px;color:var(--accent);font-weight:800;letter-spacing:1px;margin-top:5px;}
+.back .ln{font-size:12.5px;font-weight:600;line-height:1.5;}
+.c-eda .front{background:linear-gradient(160deg,var(--edamame-l),var(--edamame));}
+.c-soy .front{background:linear-gradient(160deg,var(--soy-l),var(--soy));}
+.c-bla .front{background:linear-gradient(160deg,var(--black-l),var(--black));}
+.c-she .front{background:linear-gradient(160deg,#9cae63,var(--shennong));}
+
+/* ---------- game reel ---------- */
+.game-box{position:relative;z-index:5;width:min(720px,92vw);background:rgba(255,255,255,.97);color:var(--ink);
+  border-radius:var(--r);box-shadow:0 20px 50px rgba(0,0,0,.45);padding:26px 22px;text-align:center;margin-bottom:6vh;}
+.gtitle{font-weight:900;font-size:clamp(20px,3vw,28px);margin-bottom:4px;}
+.gsub{color:#6b5a4d;font-size:14px;margin-bottom:14px;font-weight:600;}
+.dots{display:flex;gap:8px;justify-content:center;margin-bottom:12px;}
+.dots i{width:10px;height:10px;border-radius:50%;background:#e0d2b0;transition:.3s;}
+.dots i.done{background:var(--edamame);} .dots i.now{background:var(--accent);transform:scale(1.3);}
+.gseason{font-size:18px;font-weight:900;padding:7px 20px;border-radius:24px;color:#fff;display:inline-block;margin-bottom:6px;transition:background .5s;}
+.gq{font-size:clamp(16px,2.3vw,21px);font-weight:800;margin:10px 0 4px;min-height:28px;}
+.ghint{color:#6b5a4d;font-size:13.5px;margin-bottom:16px;font-weight:600;}
+.choices{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;}
+.choice{border:none;background:#fbf3e0;border-radius:18px;padding:12px 8px 10px;cursor:pointer;width:124px;
+  transition:transform .15s,box-shadow .2s;box-shadow:0 6px 14px rgba(120,90,30,.12);}
+.choice:hover{transform:translateY(-6px);box-shadow:0 12px 22px rgba(120,90,30,.2);}
+.choice .cim{height:92px;display:flex;align-items:flex-end;justify-content:center;}
+.choice .cim img{height:92px;filter:drop-shadow(0 5px 7px rgba(20,12,6,.25));}
+.choice .cim .wait{font-size:56px;}
+.choice .cn{font-weight:800;margin-top:5px;font-size:15px;}
+.fb{min-height:48px;margin-top:14px;font-weight:800;font-size:16px;}
+.fb.good{color:var(--edamame);} .fb.bad{color:#c0392b;}
+.score{display:flex;justify-content:center;gap:24px;margin-top:4px;font-weight:800;color:#6b5a4d;font-size:14px;}
+.gbtn{margin-top:16px;border:none;background:var(--accent);color:#fff;font-weight:800;font-size:16px;
+  padding:12px 32px;border-radius:30px;cursor:pointer;box-shadow:0 8px 20px rgba(0,0,0,.2);}
+.gbtn:active{transform:scale(.96);}
+.res .big{font-size:38px;font-weight:900;color:var(--accent);display:block;margin:4px 0;}
+
+/* ending gifts */
+.gifts{position:relative;z-index:5;display:flex;justify-content:center;gap:26px;flex-wrap:wrap;margin:18px 0 6px;}
+.gift img{height:11.5vh;min-height:78px;filter:drop-shadow(0 10px 14px rgba(0,0,0,.4));animation:floaty 6s ease-in-out infinite;}
+.gift:nth-child(2) img{animation-delay:.8s;} .gift:nth-child(3) img{animation-delay:1.6s;}
+.gift .gl{margin-top:8px;font-weight:800;font-size:14px;}
+.endbtn{position:relative;z-index:5;margin-top:18px;}
+
+.credit{position:relative;z-index:5;margin-top:2.6vh;font-size:13px;color:#cdd6df;opacity:.85;}
+.credit b{color:var(--soy-l);font-weight:900;}
+.commission{position:relative;z-index:5;margin:2.6vh auto 0;max-width:640px;padding:16px 26px;
+  border-radius:20px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.28);
+  backdrop-filter:blur(5px);}
+.commission .ch{font-weight:900;font-size:clamp(16px,2.5vw,21px);margin-bottom:7px;}
+.commission .cd{font-size:clamp(13px,1.9vw,15px);color:#eee0c6;font-weight:600;margin-bottom:14px;line-height:1.7;}
+.mailbtn{display:inline-flex;align-items:center;gap:8px;background:var(--soy-l);color:#3a2e26;
+  font-weight:800;font-size:clamp(15px,2.2vw,18px);padding:11px 26px;border-radius:30px;
+  text-decoration:none;box-shadow:0 8px 20px rgba(0,0,0,.32);transition:transform .12s;}
+.mailbtn:hover{transform:translateY(-2px);} .mailbtn:active{transform:scale(.96);}
+.copyright{position:relative;z-index:5;margin-top:3.2vh;font-size:12px;color:#aeb8c2;opacity:.8;letter-spacing:.5px;}
+</style>
+</head>
+<body>
+<div id="prog"></div>
+<div class="bars top"></div><div class="bars bot"></div>
+<button id="music" class="ctrl off" title="背景音樂開關">🎵</button>
+<button id="mute" class="ctrl" title="音效開關">🔊</button>
+<div id="nav"></div>
+
+<div id="deck">
+
+  <!-- 0 COVER -->
+  <section class="reel cover" data-fx="spark" data-color="#6aa84f">
+    <div class="bg bg-cover"></div><div class="glow"></div><div class="fx"></div>
+    <div class="floatc" style="left:7%;top:20%;height:15vh;--rot:-8deg;"><img src="assets/edamame.png" alt="毛豆"></div>
+    <div class="floatc" style="right:8%;top:24%;height:15vh;--rot:8deg;animation-delay:1.2s;"><img src="assets/soy.png" alt="黃豆"></div>
+    <div class="floatc" style="left:11%;bottom:18%;height:15vh;--rot:6deg;animation-delay:.6s;"><img src="assets/black.png" alt="黑豆"></div>
+    <div class="floatc" style="right:10%;bottom:16%;height:19vh;--rot:-6deg;animation-delay:1.8s;"><img src="assets/shennong.png" alt="神農爺爺"></div>
+    <div class="cap">
+      <div class="chip cine">六腳鄉農會 · 食農教育繪本</div>
+      <h1 class="title cine">大自然<span class="em">時鐘</span>的轉動</h1>
+      <p class="subtitle cine"><span class="em">毛豆</span>是夏天的快樂　·　<span class="so">黃豆</span>是秋天的百變　·　<span class="bl">黑豆</span>是冬天的守護</p>
+    </div>
+    <div class="scrollhint">向下捲動 ↓</div>
+  </section>
+
+  <!-- 1 -->
+  <section class="reel" data-fx="spark" data-color="#6aa84f">
+    <div class="bg bg-spring"></div><div class="glow"></div><div class="fx"></div>
+    <div class="stage"><img class="one" src="assets/shennong.png" alt="神農爺爺"></div>
+    <div class="cap">
+      <div class="chip cine">春 · 播種</div>
+      <p class="cine">神農爺爺的百寶袋裡，有一顆神祕的「<b>大豆種子</b>」。種進土裡，到了夏天，就會長出一個毛茸茸的綠色大房子——裡面住著感情很好的<b>大豆三兄弟</b>。</p>
+    </div>
+  </section>
+
+  <!-- 2 -->
+  <section class="reel" data-fx="spark" data-color="#6aa84f">
+    <div class="bg bg-spring"></div><div class="glow"></div><div class="fx"></div>
+    <div class="stage">
+      <img class="trio" src="assets/edamame.png" alt="毛豆">
+      <img class="trio b2" src="assets/soy.png" alt="黃豆">
+      <img class="trio b3" src="assets/black.png" alt="黑豆">
+    </div>
+    <div class="cap">
+      <div class="chip cine">春 · 等待</div>
+      <p class="cine">「好想趕快出去看看世界喔！」老大毛豆總是充滿活力。神農爺爺摸摸鬍子說：「<b>別急、別急</b>，大自然有一面神奇的時鐘，當你們準備好了，時鐘就會敲響。」</p>
+    </div>
+  </section>
+
+  <!-- 3 -->
+  <section class="reel" data-fx="sun" data-color="#6aa84f">
+    <div class="bg bg-summer"></div><div class="glow"></div><div class="fx"></div>
+    <div class="stage"><img class="one" src="assets/edamame.png" alt="毛豆"></div>
+    <div class="cap">
+      <div class="chip cine">夏 · 毛豆登場</div>
+      <p class="cine">夏天的風吹了過來。老大毛豆第一個舉手：「我準備好了！我想把<b>夏天的鮮甜</b>送給大家！」農夫們把他做成好吃的<b>鹽水毛豆</b>，一口接一口。</p>
+    </div>
+  </section>
+
+  <!-- 4 -->
+  <section class="reel" data-fx="rain" data-color="#e0a52e">
+    <div class="bg bg-olive"></div><div class="glow"></div><div class="fx"></div>
+    <div class="stage">
+      <img class="duo" src="assets/soy.png" alt="黃豆">
+      <img class="duo b2" src="assets/black.png" alt="黑豆">
+    </div>
+    <div class="cap">
+      <div class="chip cine">夏 · 浪費</div>
+      <p class="cine">可是農夫們太<b>貪心</b>了，想把豆子通通摘光，有些掉在地上、有些被丟掉。看著被浪費的哥哥，留下的黃豆和黑豆<b>緊緊靠在一起</b>。神農爺爺說：「一口氣拿完，接下來就什麼都沒有了喔。」</p>
+    </div>
+  </section>
+
+  <!-- 5 -->
+  <section class="reel" data-fx="leaf" data-color="#e0a52e">
+    <div class="bg bg-autumn"></div><div class="glow"></div><div class="fx"></div>
+    <div class="stage"><img class="one" src="assets/soy.png" alt="黃豆"></div>
+    <div class="cap">
+      <div class="chip cine">秋 · 黃豆變身</div>
+      <p class="cine">秋天到了，豆子曬得金黃、變硬。老二黃豆挺起胸膛：「看我的<b>百變魔法</b>！只要你們願意等待，我就能變成<b>豆漿、豆腐和豆皮</b>！」這次，農夫們把每一滴豆漿都喝得精光。</p>
+    </div>
+  </section>
+
+  <!-- 6 -->
+  <section class="reel" data-fx="snow" data-color="#3d5a73">
+    <div class="bg bg-winter"></div><div class="glow"></div><div class="fx"></div>
+    <div class="stage"><img class="one" src="assets/black.png" alt="黑豆"></div>
+    <div class="cap">
+      <div class="chip cine">冬 · 黑豆守護</div>
+      <p class="cine">冬天來了，北風呼呼地吹。農夫們不再亂摘，每天幫最後的豆子蓋被子、耐心等待。「讓大家久等了！」老三黑豆在最冷的一天<b>壓軸登場</b>，煮成熱呼呼的<b>黑豆茶</b>，整個冬天的寒冷都不見了。</p>
+    </div>
+  </section>
+
+  <!-- 7 -->
+  <section class="reel" data-fx="spark" data-color="#e8924a">
+    <div class="bg bg-gold"></div><div class="glow"></div><div class="fx"></div>
+    <div class="stage">
+      <img class="duo" src="assets/shennong.png" alt="神農爺爺">
+      <img class="small b2" src="assets/edamame.png" alt="毛豆">
+      <img class="small b3" src="assets/soy.png" alt="黃豆">
+    </div>
+    <div class="cap">
+      <div class="chip cine">尾聲 · 同一個大豆媽媽</div>
+      <p class="cine">神農爺爺笑著說：「毛豆是夏天的快樂，黃豆是秋天的百變，黑豆是冬天的守護。他們其實是<b>同一個大豆媽媽的小孩</b>，只是在不同的時間，送給你們不同的禮物。」</p>
+    </div>
+  </section>
+
+  <!-- 8 CHARACTERS -->
+  <section class="reel" data-fx="spark" data-color="#8bc34a" style="align-items:center;">
+    <div class="bg bg-dark"></div><div class="glow" style="background:radial-gradient(closest-side at 50% 45%,rgba(255,240,200,.25),transparent 65%);"></div><div class="fx"></div>
+    <div style="position:relative;z-index:5;text-align:center;width:100%;">
+      <h2 class="cap cine" style="padding:0;margin:0 auto 4px;width:auto;font-size:clamp(22px,4vw,38px);font-weight:900;text-shadow:0 3px 16px rgba(0,0,0,.6);">認識大豆三兄弟與神農爺爺</h2>
+      <p class="cine" style="font-size:14px;color:#e8dcc2;margin-bottom:20px;font-weight:600;">點一下卡片，翻面認識他們 👆</p>
+      <div class="cards">
+        <div class="card c-eda" onclick="flip(this)"><div class="ci">
+          <div class="face front"><div class="pic"><img src="assets/edamame.png"></div><h3>老大 · 毛豆</h3><div class="role">夏天的快樂</div><div class="tip">點我翻面 ↻</div></div>
+          <div class="face back"><h3 style="color:var(--edamame)">毛豆</h3><div class="lb">個性</div><div class="ln">熱情、充滿活力，隨時帶給人們快樂。</div><div class="lb">成熟季節</div><div class="ln">🌞 夏天（最鮮嫩）</div><div class="lb">會變成</div><div class="ln">鹽水毛豆</div></div>
+        </div></div>
+        <div class="card c-soy" onclick="flip(this)"><div class="ci">
+          <div class="face front"><div class="pic"><img src="assets/soy.png"></div><h3>老二 · 黃豆</h3><div class="role">秋天的百變</div><div class="tip">點我翻面 ↻</div></div>
+          <div class="face back"><h3 style="color:#c9941a">黃豆</h3><div class="lb">個性</div><div class="ln">隨和、百變，喜歡跟各種食材交朋友。</div><div class="lb">成熟季節</div><div class="ln">🍂 秋天（曬得金黃）</div><div class="lb">會變成</div><div class="ln">豆漿 · 豆腐 · 豆皮 · 醬油</div></div>
+        </div></div>
+        <div class="card c-bla" onclick="flip(this)"><div class="ci">
+          <div class="face front"><div class="pic"><img src="assets/black.png"></div><h3>老三 · 黑豆</h3><div class="role">冬天的守護</div><div class="tip">點我翻面 ↻</div></div>
+          <div class="face back"><h3 style="color:var(--black)">黑豆</h3><div class="lb">個性</div><div class="ln">沉穩、慢吞吞，最堅強、最有深度。</div><div class="lb">成熟季節</div><div class="ln">❄️ 冬天（穿黑大衣、最結實）</div><div class="lb">會變成</div><div class="ln">黑豆茶 · 暖暖補湯</div></div>
+        </div></div>
+        <div class="card c-she" onclick="flip(this)"><div class="ci">
+          <div class="face front"><div class="pic"><img src="assets/shennong.png"></div><h3>神農爺爺</h3><div class="role">探索的導師</div><div class="tip">點我翻面 ↻</div></div>
+          <div class="face back"><h3 style="color:var(--shennong)">神農爺爺</h3><div class="lb">身分</div><div class="ln">農田的智慧守護神，教大家認識大自然的時鐘。</div><div class="lb">百寶袋</div><div class="ln">裝著神祕的大豆種子。</div><div class="lb">他教的事</div><div class="ln">耐心等待，食物會在最好的時間送來。</div></div>
+        </div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9 GAME -->
+  <section class="reel" data-fx="spark" data-color="#e8924a" style="align-items:center;">
+    <div class="bg bg-dark"></div><div class="glow" style="background:radial-gradient(closest-side at 50% 40%,rgba(255,235,190,.22),transparent 65%);"></div><div class="fx"></div>
+    <div class="game-box" id="game">
+      <div class="gtitle">惜食小遊戲 · 等待的魔法</div>
+      <div class="gsub">時鐘轉到哪一季，就有哪一個兄弟「準備好了」。太早摘、太貪心，可是會浪費的喔！</div>
+      <div class="dots" id="dots"></div>
+      <div class="gseason" id="gSeason">準備開始</div>
+      <div class="gq" id="gQ">哪一個兄弟準備好了？</div>
+      <div class="ghint" id="gHint">點下方「開始遊戲」</div>
+      <div class="choices" id="gChoices" style="display:none;"></div>
+      <div class="fb" id="gFeedback"></div>
+      <div class="score" id="gScore" style="display:none;"><span>✅ 收成成功：<b id="sGood">0</b></span><span>🍃 浪費：<b id="sBad">0</b></span></div>
+      <button class="gbtn" id="gStart" onclick="startGame()">開始遊戲</button>
+    </div>
+  </section>
+
+  <!-- 10 ENDING -->
+  <section class="reel" data-fx="spark" data-color="#f6c453" style="align-items:center;">
+    <div class="bg bg-night"></div><div class="glow" style="background:radial-gradient(closest-side at 50% 38%,rgba(255,235,180,.3),transparent 62%);"></div><div class="fx"></div>
+    <div class="cap" style="padding-bottom:0;">
+      <h2 class="cine">大自然從不浪費時間</h2>
+      <p class="cine" style="font-size:clamp(17px,2.6vw,25px);font-weight:800;">「因為你們學會了<b>等待</b>，他們才能在最好的時間，把<span class="who">最完美的自己</span>送給你們。」</p>
+      <div class="gifts cine">
+        <div class="gift"><img src="assets/edamame.png"><div class="gl">毛豆 · 夏天的快樂</div></div>
+        <div class="gift"><img src="assets/soy.png"><div class="gl">黃豆 · 秋天的百變</div></div>
+        <div class="gift"><img src="assets/black.png"><div class="gl">黑豆 · 冬天的守護</div></div>
+      </div>
+      <p class="cine" style="font-size:clamp(15px,2.2vw,20px);">珍惜食物，就是珍惜大豆兄弟<b>花費時間長大的心意</b>。</p>
+      <button class="gbtn endbtn cine" onclick="document.getElementById('deck').scrollTo({top:0,behavior:'smooth'})">↑ 再看一次</button>
+      <div class="commission cine">
+        <div class="ch">想要一個專屬的互動式網頁或繪本嗎？</div>
+        <div class="cd">食農教育 · 品牌故事 · 課程教案 · 活動體驗——<br>想做的話，歡迎委託我們替你客製。</div>
+        <a class="mailbtn" href="mailto:truemedessert@gmail.com?subject=互動式網頁／繪本製作洽詢&body=您好，我在《大自然時鐘的轉動》看到可以委託製作互動式網頁／繪本，想進一步了解：%0D%0A%0D%0A（請描述你的需求）">✉ truemedessert@gmail.com</a>
+      </div>
+      <div class="credit cine"><b>誠農食堂 × 六腳鄉農會</b>　|　《大自然時鐘的轉動》互動繪本</div>
+      <div class="copyright cine">© 2026 誠農食堂 × 六腳鄉農會．版權所有 All Rights Reserved.</div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+const deck=document.getElementById('deck');
+const reels=[...document.querySelectorAll('.reel')];
+const prog=document.getElementById('prog');
+const nav=document.getElementById('nav');
+
+/* nav dots */
+reels.forEach((r,i)=>{const b=document.createElement('b');b.onclick=()=>r.scrollIntoView({behavior:'smooth'});nav.appendChild(b);});
+const dotsEl=[...nav.children];
+
+/* progress + active reel */
+function onScroll(){
+  const h=deck.scrollHeight-deck.clientHeight;
+  prog.style.width=(deck.scrollTop/h*100)+'%';
+}
+deck.addEventListener('scroll',onScroll,{passive:true});
+
+const io=new IntersectionObserver((es)=>{
+  es.forEach(e=>{
+    const i=reels.indexOf(e.target);
+    if(e.isIntersecting && e.intersectionRatio>0.55){
+      reels.forEach(r=>r.classList.remove('active'));
+      e.target.classList.add('active');
+      dotsEl.forEach((d,j)=>d.classList.toggle('on',j===i));
+      buildFx(e.target);
+    }
+  });
+},{root:deck,threshold:[0.55]});
+reels.forEach(r=>io.observe(r));
+reels[0].classList.add('active');dotsEl[0].classList.add('on');
+
+/* ---------- particles ---------- */
+function buildFx(reel){
+  const box=reel.querySelector('.fx');
+  if(!box || box.dataset.built)return;
+  box.dataset.built='1';
+  const type=reel.dataset.fx, color=reel.dataset.color||'#fff';
+  const N= type==='snow'?22 : type==='leaf'?14 : type==='rain'?20 : type==='sun'?9 : 16;
+  for(let i=0;i<N;i++){
+    const s=document.createElement('span');
+    const x=Math.random()*100, dur=4+Math.random()*5, delay=Math.random()*6;
+    if(type==='snow'){s.textContent='❄';s.style.cssText=`left:${x}%;color:#fff;opacity:.85;font-size:${10+Math.random()*12}px;animation:drop ${dur}s linear ${delay}s infinite;`;}
+    else if(type==='leaf'){s.textContent=['🍂','🍁'][i%2];s.style.cssText=`left:${x}%;font-size:${16+Math.random()*12}px;animation:drop ${dur+2}s linear ${delay}s infinite;`;}
+    else if(type==='rain'){s.textContent='';s.style.cssText=`left:${x}%;width:2px;height:${14+Math.random()*12}px;background:linear-gradient(rgba(255,255,255,.5),transparent);animation:drop ${2+Math.random()*2}s linear ${delay}s infinite;`;}
+    else if(type==='sun'){s.textContent='✦';s.style.cssText=`left:${x}%;top:${Math.random()*70}%;color:#fff6cf;opacity:.5;font-size:${10+Math.random()*16}px;animation:rise ${dur+3}s ease-in ${delay}s infinite;`;}
+    else{s.textContent='✦';s.style.cssText=`left:${x}%;top:${20+Math.random()*70}%;color:${color};opacity:.6;font-size:${8+Math.random()*14}px;animation:rise ${dur+3}s ease-in ${delay}s infinite;`;}
+    box.appendChild(s);
+  }
+}
+buildFx(reels[0]);
+
+/* ---------- card flip ---------- */
+function flip(el){el.classList.toggle('flip');blip(el.classList.contains('flip')?660:520);}
+
+/* ---------- sound fx ---------- */
+let actx=null,muted=false;
+function ensureCtx(){if(!actx){try{actx=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}}
+function blip(freq=600,type='sine',dur=.12,vol=.18){
+  if(muted)return; ensureCtx(); if(!actx)return;
+  const o=actx.createOscillator(),g=actx.createGain();
+  o.type=type;o.frequency.value=freq;
+  g.gain.setValueAtTime(0,actx.currentTime);
+  g.gain.linearRampToValueAtTime(vol,actx.currentTime+.01);
+  g.gain.exponentialRampToValueAtTime(.0001,actx.currentTime+dur);
+  o.connect(g);g.connect(actx.destination);o.start();o.stop(actx.currentTime+dur);
+}
+function happy(){blip(523,'triangle',.12);setTimeout(()=>blip(659,'triangle',.12),90);setTimeout(()=>blip(784,'triangle',.16),180);}
+function sad(){blip(300,'sine',.18);setTimeout(()=>blip(220,'sine',.22),120);}
+document.getElementById('mute').onclick=function(){muted=!muted;this.textContent=muted?'🔇':'🔊';if(!muted){ensureCtx();blip(600);}};
+
+/* ---------- gentle background music (music-box lullaby) ---------- */
+let musicOn=false, mGain=null, mFilter=null, mTimer=null, nextT=0, step=0;
+const NF={C4:261.63,D4:293.66,E4:329.63,F4:349.23,G4:392.00,A4:440.00,B4:493.88,C5:523.25,D5:587.33,E5:659.25,
+  C3:130.81,E3:164.81,F3:174.61,G3:196.00,A3:220.00,B3:246.94};
+const BEAT=0.52;
+const MEL=['E4','G4','C5','G4', 'A4','C5','A4','G4', 'F4','A4','C5','A4', 'G4','E4','D4',null];
+const BASS=['C3','A3','F3','G3'];
+const PAD=[['E4','G4'],['A4','C5'],['F4','A4'],['G4','B3']];
+function tone(freq,t,dur,vol,type){
+  const o=actx.createOscillator(),g=actx.createGain();
+  o.type=type;o.frequency.value=freq;
+  g.gain.setValueAtTime(0,t);
+  g.gain.linearRampToValueAtTime(vol,t+.04);
+  g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  o.connect(g);g.connect(mGain);o.start(t);o.stop(t+dur+.05);
+}
+function schedule(){
+  const ahead=0.3;
+  while(nextT < actx.currentTime + ahead){
+    const beat=step%16, bar=Math.floor(beat/4);
+    const n=MEL[beat];
+    if(n) tone(NF[n],nextT,BEAT*0.95,0.16,'triangle');
+    if(beat%4===0){
+      tone(NF[BASS[bar]],nextT,BEAT*3.6,0.10,'sine');
+      PAD[bar].forEach(p=>tone(NF[p],nextT,BEAT*3.6,0.045,'sine'));
+    }
+    nextT+=BEAT; step++;
+  }
+}
+function startMusic(){
+  ensureCtx(); if(!actx||musicOn)return;
+  mFilter=actx.createBiquadFilter();mFilter.type='lowpass';mFilter.frequency.value=2100;
+  mGain=actx.createGain();mGain.gain.value=0;
+  // tones -> mGain -> lowpass -> output
+  mGain.connect(mFilter);mFilter.connect(actx.destination);
+  mGain.gain.setValueAtTime(0,actx.currentTime);
+  mGain.gain.linearRampToValueAtTime(0.5,actx.currentTime+2);
+  musicOn=true; nextT=actx.currentTime+0.15; step=0;
+  mTimer=setInterval(schedule,40);
+  document.getElementById('music').classList.remove('off');
+}
+function stopMusic(){
+  if(!musicOn)return;
+  mGain.gain.linearRampToValueAtTime(0,actx.currentTime+0.6);
+  clearInterval(mTimer); musicOn=false;
+  document.getElementById('music').classList.add('off');
+}
+document.getElementById('music').onclick=()=>{musicOn?stopMusic():startMusic();};
+/* auto-start on first user gesture (autoplay policy) */
+function firstGesture(){ if(!musicOn) startMusic(); window.removeEventListener('pointerdown',firstGesture); window.removeEventListener('keydown',firstGesture); }
+window.addEventListener('pointerdown',firstGesture);
+window.addEventListener('keydown',firstGesture);
+
+/* ---------- GAME ---------- */
+const BEANS={
+  edamame:{name:'毛豆',img:'assets/edamame.png',food:'鹽水毛豆'},
+  soy:{name:'黃豆',img:'assets/soy.png',food:'豆漿、豆腐'},
+  black:{name:'黑豆',img:'assets/black.png',food:'黑豆茶'}
+};
+const ROUNDS=[
+  {season:'🌱 春天',color:'#7cb342',q:'時鐘轉到春天，神農爺爺剛種下種子。誰準備好了？',answer:'wait',hint:'提示：春天大家都還在長大喔～',options:['edamame','soy','black'],waitOption:true},
+  {season:'🌞 夏天',color:'#7cb342',q:'夏天到了，豆莢毛茸茸的。哪一個兄弟最鮮嫩、準備好了？',answer:'edamame',hint:'提示：最熱情、夏天的快樂',options:['edamame','soy','black']},
+  {season:'🍂 秋天',color:'#e8a93d',q:'秋天，豆子曬得金黃變硬。誰要表演百變魔法了？',answer:'soy',hint:'提示：會變成豆漿、豆腐',options:['black','edamame','soy']},
+  {season:'❄️ 冬天',color:'#3d5a73',q:'最冷的冬天，誰穿著黑大衣壓軸登場？',answer:'black',hint:'提示：冬天的守護，最結實',options:['soy','black','edamame']}
+];
+let gi=0,good=0,bad=0;
+const $=id=>document.getElementById(id);
+function startGame(){
+  gi=0;good=0;bad=0;
+  $('gStart').style.display='none';$('gChoices').style.display='flex';$('gScore').style.display='flex';
+  $('sGood').textContent=0;$('sBad').textContent=0;
+  ensureCtx();blip(600);renderRound();
+}
+function renderDots(){const d=$('dots');d.innerHTML='';ROUNDS.forEach((r,i)=>{const s=document.createElement('i');if(i<gi)s.className='done';else if(i===gi)s.className='now';d.appendChild(s);});}
+function renderRound(){
+  const r=ROUNDS[gi];renderDots();
+  const sb=$('gSeason');sb.textContent=r.season;sb.style.background=r.color;
+  $('gQ').textContent=r.q;$('gHint').textContent=r.hint;
+  $('gFeedback').textContent='';$('gFeedback').className='fb';
+  const c=$('gChoices');c.innerHTML='';
+  r.options.forEach(key=>{
+    const b=BEANS[key];const btn=document.createElement('button');btn.className='choice';
+    btn.innerHTML='<div class="cim"><img src="'+b.img+'" alt="'+b.name+'"></div><div class="cn">'+b.name+'</div>';
+    btn.onclick=()=>choose(key,btn);c.appendChild(btn);
+  });
+  if(r.waitOption){
+    const btn=document.createElement('button');btn.className='choice';btn.style.background='#e9f3d8';
+    btn.innerHTML='<div class="cim"><span class="wait">⏳</span></div><div class="cn">先等一等</div>';
+    btn.onclick=()=>choose('wait',btn);c.appendChild(btn);
+  }
+}
+function choose(key,btn){
+  const r=ROUNDS[gi];const fb=$('gFeedback');
+  document.querySelectorAll('#gChoices .choice').forEach(b=>b.disabled=true);
+  if(key===r.answer){
+    good++;$('sGood').textContent=good;happy();btn.style.transform='translateY(-6px) scale(1.05)';
+    fb.textContent= key==='wait' ? '👍 答對了！春天就是要耐心等待，時間到了才有最好的禮物。' : '🎉 收成成功！'+BEANS[key].name+'變成了好吃的「'+BEANS[key].food+'」！';
+    fb.className='fb good';
+  }else{
+    bad++;$('sBad').textContent=bad;sad();btn.style.opacity='.4';
+    fb.textContent= r.answer==='wait' ? '🍃 太貪心了！春天大家都還沒長大，太早摘會浪費喔。' : '🍃 還沒成熟就摘下來，浪費了！這一季準備好的是「'+BEANS[r.answer].name+'」。';
+    fb.className='fb bad';
+  }
+  setTimeout(()=>{gi++;gi<ROUNDS.length?renderRound():endGame();},1900);
+}
+function endGame(){
+  renderDots();$('gSeason').style.display='none';$('gChoices').style.display='none';$('gQ').style.display='none';$('gHint').style.display='none';
+  const fb=$('gFeedback');fb.className='fb';
+  let msg= bad===0?'🌟 完美！你完全懂得「等待的魔法」，是惜食小達人！':bad<=2?'😊 很棒！你已經知道每個季節要等對的豆子了。':'🌱 再玩一次吧！記得：時間到了，食物才會變最好。';
+  fb.innerHTML='<div class="res">你收成成功 <span class="big">'+good+' / '+ROUNDS.length+'</span>'+msg+'</div>';
+  happy();setTimeout(happy,400);
+  const btn=$('gStart');btn.style.display='inline-block';btn.textContent='再玩一次 ↻';
+  btn.onclick=()=>{$('gSeason').style.display='inline-block';$('gQ').style.display='block';$('gHint').style.display='block';startGame();};
+}
+</script>
+</body>
+</html>
