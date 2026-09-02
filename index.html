@@ -302,26 +302,28 @@ img{max-width:100%;display:block}
 /* ── 視窗不夠寬時（方型視窗、小筆電、分割畫面）：
       2:1 的跨頁用 cover 會把邊上的角色整個裁掉，改成完整顯示。
       底色直接對齊插畫本身的紙色，看不出是留白。 ── */
+/* ── 畫面不夠寬時（投影機的 4:3、方型視窗、分割畫面、手機直式）──
+      2:1 的跨頁在這種比例下，不管是裁切還是把字壓在畫面上都會出事。
+      一律改成「上圖下文」：圖完整不裁，文字落在紙上，永遠不會蓋到人物。 ── */
 @media(max-aspect-ratio:3/2){
-  .reel:not(.pad):not(.cover){background:#FDFCF8}
-  .reel:not(.pad):not(.cover) .art img{object-fit:contain;background:#FDFCF8}
-}
-
-/* ── 直式手機：跨頁是 2:1 橫幅，硬塞進直畫面會裁到只剩碎片。
-      改成上圖下文，圖完整不裁，文字落在紙上而不是壓在畫面上。 ── */
-@media(max-aspect-ratio:4/5){
-  .reel:not(.pad):not(.cover){display:flex;flex-direction:column;
+  .reel:not(.pad):not(.cover){background:#FDFCF8;display:flex;flex-direction:column;
     justify-content:flex-start;overflow-y:auto}
   .reel:not(.pad):not(.cover) .art{position:relative;inset:auto;
     width:100%;height:auto;flex:0 0 auto;margin-top:6px}
   /* 讓跨頁用自己的 2:1 比例，圖與文字之間不留空洞 */
   .reel:not(.pad):not(.cover) .art img{width:100%;height:auto;
-    object-fit:contain;background:var(--paper)}
+    object-fit:contain;background:#FDFCF8}
   .reel:not(.pad):not(.cover) .copy{position:static;width:auto;max-width:none;
-    column-count:1;transform:none;padding:18px 20px 0;
-    font-size:15px;line-height:1.95;text-shadow:none}
+    transform:none;padding:20px 5% 0;text-shadow:none;
+    column-count:2;column-gap:5%}
   .reel:not(.pad):not(.cover) .copy:last-of-type{padding-bottom:26px}
   .reel:not(.pad):not(.cover) .copy+.copy{padding-top:0}
+}
+
+/* ── 直式手機：再窄一階，文字改單欄、字放大好讀 ── */
+@media(max-aspect-ratio:4/5){
+  .reel:not(.pad):not(.cover) .copy{column-count:1;padding:18px 20px 0;
+    font-size:15px;line-height:1.95}
   /* 封面直式：底圖是橫幅田野，裁掉兩側不影響閱讀，維持滿版 */
   .reel.cover .art img{object-position:52% 66%}
   .lab i{display:none}          /* 窄畫面只留名稱，天數在下面的說明裡 */
@@ -988,6 +990,27 @@ $('go').onclick=start;
 
 /* 再看一次 */
 $('again').onclick=()=>deck.scrollTo({top:0,behavior:'smooth'});
+
+/* ── 投影／簡報筆：方向鍵、PageUp／PageDown、空白鍵都能翻頁 ──
+   捲動容器不是可聚焦元素，不接鍵盤事件就等於簡報筆按了沒反應。 */
+function goTo(i){
+  const n=Math.max(0,Math.min(reels.length-1,i));
+  deck.scrollTo({top:n*deck.clientHeight,behavior:'smooth'});
+}
+const K_NEXT=['ArrowDown','ArrowRight','PageDown',' ','Spacebar'];
+const K_PREV=['ArrowUp','ArrowLeft','PageUp','Backspace'];
+window.addEventListener('keydown',function(e){
+  if(e.altKey||e.ctrlKey||e.metaKey)return;
+  const t=e.target;
+  if(t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))return;      /* 滑桿要留給方向鍵 */
+  if(t&&(t.tagName==='BUTTON'||(t.getAttribute&&t.getAttribute('role')==='button'))
+     &&(e.key===' '||e.key==='Spacebar'||e.key==='Enter'))return; /* 按鈕的空白／Enter 留給按鈕 */
+  const at=cur<0?0:cur;
+  if(e.key==='Home'){e.preventDefault();goTo(0);return;}
+  if(e.key==='End'){e.preventDefault();goTo(reels.length-1);return;}
+  if(K_NEXT.indexOf(e.key)>-1){e.preventDefault();goTo(at+1);return;}
+  if(K_PREV.indexOf(e.key)>-1){e.preventDefault();goTo(at-1);return;}
+});
 
 /* 全部註冊完才做第一次定位 */
 setActive();
